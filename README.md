@@ -43,16 +43,13 @@ it.
 1. **Start consultation** — optional file number plus patient name. Entering a
    matching file number links the visit to that patient's earlier history; a new
    or blank file number creates a separate patient record. The portal is
-   configured for a single doctor (`Dr. Isaac`). The record itself is created on
+   configured for a single doctor. The record itself is created on
    the server when the visit first produces content (the first audio chunk or
    transcript line), so an empty session never appears in the consultation list.
 2. **Live consultation** — press record. `MediaRecorder` buffers the audio in
-   memory and uploads the complete clip to `POST /api/consultations/{id}/audio?part={n}`
-   when recording stops, storing each start/stop clip intact without broken WebM
-   headers. The dictation box stays focused during live consultation so **Wispr
-   Flow** voice dictation auto-submits into the hash-chained transcript after a
-   short pause. Manual keyboard typing is blocked during recording so the raw
-   transcript reflects spoken consultation only — doctors cannot type or
+   memory and uploads the complete clip to server. The dictation box stays focused during live consultation so **Wispr
+   Flow** voice dictation auto-submits. Manual keyboard typing is blocked during recording so the raw
+   transcript reflects spoken consultation only, doctors cannot type or
    fabricate conversation lines. **Exit** closes the visit: pending dictation is
    flushed, the recorder stops, and the record moves to review.
 3. **End and lock record** — hashes all retained audio clips, locks the raw
@@ -68,12 +65,12 @@ it.
    numbers (auto-saved if modified before moving to sign); the draft is kept
    separately. Every change writes an audit row.
 5. **Sign** — the doctor's name from the record is printed as the attesting
-   doctor; enter your medical council registration number (`reg_no`) and check
+   doctor; enter your medical council registration number and check
    the attestation box. The seal is computed and the record is frozen.
 6. **Signed record** — attestation details (`signer`, `reg_no`, `signed_at`),
    seal, record hash (audio + transcript + summary) with its check, chain status,
-   insurance verification bundle (`GET /api/consultations/{id}/bundle`), and
-   printable HTML report (`GET /api/consultations/{id}/report`).
+   insurance verification bundle, and
+   printable HTML report.
 
 ## Integrity model
 
@@ -164,6 +161,5 @@ app/static/      index.html, styles.css, app.js (vanilla JS, no CDN)
   original raw transcript intact.
 - Recorded audio is WebM/Opus in Chromium browsers. Each start/stop recording
   session is stored as a separate clip so chunks remain valid playable WebM.
-- Signing uses doctor name + medical council registration number attestation
-  rather than a drawn signature image or live DSC/Aadhaar provider.
+- Signing uses doctor name + medical council registration number.
 - No login, addendum flow, or PDF export — the report is a printable HTML page.
