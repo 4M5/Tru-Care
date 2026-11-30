@@ -482,14 +482,18 @@ def _gemini_draft(segs: list[dict], api_key: str) -> dict:
     transcript = "\n".join(lines)
     prompt = (
         "You are a clinical documentation assistant for an Indian outpatient clinic. "
-        "Read the consultation transcript below (which may mix English with regional languages or transliteration) "
-        "and write one clear, concise, plain-language clinical summary understanding the patient's situation: "
+        "Read the consultation transcript below. Note that the transcript comes from live "
+        "voice dictation (Wispr Flow) and may be a mixed doctor-patient conversation where "
+        "both speakers appear under a single label (e.g. 'Doctor') without turn separation, "
+        "and may mix English with regional languages or transliteration.\n"
+        "Infer from context who is the patient/attendant vs. the doctor, understand the "
+        "patient's situation, and write one clear, concise, plain-language clinical summary covering: "
         "why the patient came in, symptoms and duration, relevant negatives, vitals/history mentioned, "
         "clinical impression/diagnosis, investigations, prescribed medicines with doses, and follow-up advice.\n"
         "Rules:\n"
         "- Only state facts present in the transcript; never invent findings, doses, or diagnoses.\n"
         "- Return strict JSON with keys:\n"
-        '  "summary": string (one concise paragraph),\n'
+        '  "summary": string (one concise paragraph about the patient and plan),\n'
         '  "evidence": array of integer segment numbers [seq] that support the summary.\n\n'
         f"Transcript:\n{transcript}"
     )

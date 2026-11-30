@@ -2,14 +2,14 @@
 
 Voice-first clinical capture for Indian clinics. A doctor records a
 consultation, the raw audio is kept, the transcript is hash-chained, and the
-signed record can be verified later if an insurance claim is disputed.
+signed record can be verified later for an insurance claim.
 
-Everything runs locally with **no `.env` and no API keys required**: dictation
-runs through Wispr Flow (or `Ctrl+V` paste while recording / typing when paused)
-into the focused transcript box, and the draft summary uses a built-in local
-rule-based clinical analyzer by default. Optionally, setting `GEMINI_API_KEY`
-(see `.env.example`) enables Gemini AI summaries with automatic fallback to the
-local analyzer if no key is set or the API is unavailable.
+Live transcription is voice-only through **Wispr Flow** into the locked-keyboard
+dictation box, and draft summaries run on a built-in local
+rule-based clinical analyzer by default. To enable AI-generated clinical
+summaries with **Google Gemini**, optionally set `GEMINI_API_KEY` (see
+`.env.example`) — if unset or unavailable, TruCare falls back to the local
+analyzer automatically.
 
 ## Run
 
@@ -34,7 +34,7 @@ to `./data` and prints nothing secret.
 
 ## Who uses it
 
-A single doctor. There is no login and no multi-tenant access control — this is
+A single doctor. There is no login and no multi-tenant access control. This is
 a prototype, not a production clinical system. Do not put real patient data in
 it.
 
@@ -49,11 +49,11 @@ it.
 2. **Live consultation** — press record. `MediaRecorder` buffers the audio in
    memory and uploads the complete clip to `POST /api/consultations/{id}/audio?part={n}`
    when recording stops, storing each start/stop clip intact without broken WebM
-   headers. The transcript box stays focused during live consultation so Wispr
-   Flow dictation auto-submits into the hash-chained transcript after a short
-   pause (or on `Ctrl + Enter`); direct keyboard typing is locked while
-   recording so Wispr Flow input stays clean (use `Ctrl + V` paste or pause
-   recording to type manually). **Exit** closes the visit: pending dictation is
+   headers. The dictation box stays focused during live consultation so **Wispr
+   Flow** voice dictation auto-submits into the hash-chained transcript after a
+   short pause. Manual keyboard typing is blocked during recording so the raw
+   transcript reflects spoken consultation only — doctors cannot type or
+   fabricate conversation lines. **Exit** closes the visit: pending dictation is
    flushed, the recorder stops, and the record moves to review.
 3. **End and lock record** — hashes all retained audio clips, locks the raw
    transcript, and generates a local draft summary extracting presenting
@@ -125,7 +125,7 @@ returns **409** — later changes would need an addendum.
 | POST | `/api/consultations` | Start (patient name, optional `file_no` / `patient_id`) |
 | POST | `/api/consultations/{id}/patient` | Link an unsigned consultation to an existing patient |
 | GET | `/api/consultations/{id}` | Record, segments, notes, audit, chain, history, draft, summary |
-| POST | `/api/consultations/{id}/audio` | Append a raw audio chunk (`?part=1`, `audio/webm` body) |
+| POST | `/api/consultations/{id}/audio` | Store complete audio clip for session (`?part=1`, `audio/webm` body) |
 | GET | `/api/consultations/{id}/audio` | Download retained audio clip (`?part=1`) |
 | POST | `/api/consultations/{id}/segments` | Add a transcript line (recording only) |
 | PUT | `/api/consultations/{id}/segments/{seq}` | Save reviewed text (review only) |
@@ -143,23 +143,25 @@ Errors use a `detail` string that the UI shows directly.
 
 SQLite at `$DATA_DIR/consulttrail.db` with `patient`, `consult`, `seg`, `note`
 and `audit` tables. Raw audio is stored at
-`$DATA_DIR/audio/{id}.{webm|ogg|m4a|mp3|wav}` (and `{id}_part{n}.*` for
-subsequent recording clips in the same consultation). `seg` also carries a
-`confidence` column for providers that return one.
+`$DATA_DIR/audio/{id}_part{n}.{webm|ogg|m4a|mp3|wav}` (with legacy `{id}.*`
+fallback). `seg` also carries a `confidence` column for providers that return
+one.
 
 ## Layout
 
 ```
 app/main.py      API, SQLite, state machine, hashing, report
 app/stt.py       Language and dictation status settings
-app/summary.py   Local rule-based clinical analyzer and draft shape
+app/summary.py   Optional Gemini AI summary with local rule-based fallback
 app/static/      index.html, styles.css, app.js (vanilla JS, no CDN)
 ```
 
 ## Notes and limitations
 
-- Dictation relies on Wispr Flow (or manual typing) into the focused live
-  transcript box; the server never sends audio to external transcription APIs.
+- Transcription is **voice-only via Wispr Flow** into the focused live
+  dictation box; the server never sends audio to external transcription APIs. If Wispr Flow mishears a word,
+  corrections are added only in Review with an audited reason while keeping the
+  original raw transcript intact.
 - Recorded audio is WebM/Opus in Chromium browsers. Each start/stop recording
   session is stored as a separate clip so chunks remain valid playable WebM.
 - Signing uses doctor name + medical council registration number attestation
