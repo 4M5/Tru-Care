@@ -1,0 +1,37 @@
+# Secrets
+.env
+.env.*
+!.env.example
+
+# Local data (SQLite database and raw audio)
+data/
+/data/
+*.db
+*.db-wal
+*.db-shm
+*.webm
+*.ogg
+*.m4a
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.envrc
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+
+# Agent workspace marker & local attachments
+.freebuff/
+.cloud-attachments/
+
+# Pitch deck source (submitted as PDF separately)
+pitch-deck.html
