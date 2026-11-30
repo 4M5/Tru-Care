@@ -47,7 +47,8 @@ it.
    the server when the visit first produces content (the first audio chunk or
    transcript line), so an empty session never appears in the consultation list.
 2. **Live consultation** — press record. `MediaRecorder` buffers the audio in
-   memory and uploads the complete clip to server. The dictation box stays focused during live consultation so **Wispr
+   memory and uploads the complete clip to server. As the **Wispr
+   Flow** doesn't use keybind to code, need to toggle Wispr Flow button after initiating record button. The dictation box stays focused during live consultation so **Wispr
    Flow** voice dictation auto-submits. Manual keyboard typing is blocked during recording so the raw
    transcript reflects spoken consultation only, doctors cannot type or
    fabricate conversation lines. **Exit** closes the visit: pending dictation is
